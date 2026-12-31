@@ -32,9 +32,8 @@ class ResolutionDecision(BaseModel):
 
     @model_validator(mode="after")
     def validate_action_fields(self) -> Self:
-        if self.action in (ResolutionAction.ADD, ResolutionAction.UPDATE):
-            if not self.content or not self.content.strip():
-                raise ValueError(f"{self.action} requires non-empty content")
+        if self.action == ResolutionAction.UPDATE and not self.content:
+            raise ValueError("UPDATE requires non-empty content")
         if self.action in (ResolutionAction.UPDATE, ResolutionAction.DELETE) and self.memory_id is None:
             raise ValueError(f"{self.action} requires memory_id")
         if self.action == ResolutionAction.ADD and self.memory_id is not None:

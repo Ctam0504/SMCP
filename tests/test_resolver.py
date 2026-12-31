@@ -3,7 +3,6 @@ from typing import Any, Generator
 from uuid import uuid4
 
 import pytest
-from pydantic import ValidationError
 
 from memory_mcp.core.resolver import MemoryResolver
 from memory_mcp.schemas import ExtractedFacts, MemoryItem, ResolutionAction, ResolutionDecision
@@ -35,9 +34,19 @@ def test_update_must_target_one_of_the_candidate_memories() -> None:
         resolver.resolve("I moved to Berlin", [{"id": str(uuid4()), "content": "Lives in Paris"}])
 
 
-def test_add_requires_content() -> None:
-    with pytest.raises(ValidationError, match="ADD requires non-empty content"):
-        ResolutionDecision(action=ResolutionAction.ADD, reason="New fact")
+def test_add_missing_content_defaults_to_the_original_fact() -> None:
+    resolver = MemoryResolver(
+        FakeLLM(
+            ResolutionDecision(
+                action=ResolutionAction.ADD,
+                reason="The fact is new",
+            )
+        )
+    )  # type: ignore[arg-type]
+
+    decision = resolver.resolve("I live in Toronto", [])
+
+    assert decision.content == "I live in Toronto"
 
 
 def test_noop_can_be_unlinked() -> None:

@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "memory": {
+      "type": "stdio",
+      "command": "C:\\Users\\THIEN TAM\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "args": ["-m", "memory_mcp.server"],
+      "env": {
+        "DB_URL": "postgresql://memory:memory@localhost:5433/memory",
+        "PYTHONPATH": "D:\\MCP\\src",
+        "LLM_PROVIDER": "ollama",
+        "EMBEDDING_PROVIDER": "ollama",
+        "OLLAMA_BASE_URL": "http://localhost:11434",
+        "LLM_MODEL": "qwen2.5-coder:7b",
+        "EMBEDDING_MODEL": "nomic-embed-text",
+        "EMBEDDING_DIMENSIONS": "768"
+      }
+    }
+  }
+}

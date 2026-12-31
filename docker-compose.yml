@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: memory
       POSTGRES_PASSWORD: memory
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - memory_pgdata:/var/lib/postgresql/data
       - ./src/memory_mcp/storage/schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro

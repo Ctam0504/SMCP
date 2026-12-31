@@ -2,7 +2,7 @@ import json
 from collections.abc import Mapping, Sequence
 from uuid import UUID
 
-from memory_mcp.schemas import ResolutionDecision
+from memory_mcp.schemas import ResolutionAction, ResolutionDecision
 from memory_mcp.storage.llm import LLMClient
 
 
@@ -31,6 +31,8 @@ class MemoryResolver:
             f"Active candidates:\n{json.dumps(candidates, ensure_ascii=False)}"
         )
         decision = self._llm.complete_json(prompt, ResolutionDecision)
+        if decision.action == ResolutionAction.ADD and not decision.content:
+            decision = decision.model_copy(update={"content": new_fact})
         valid_ids = {UUID(candidate["id"]) for candidate in candidates}
         if decision.memory_id is not None and decision.memory_id not in valid_ids:
             raise ValueError("Resolver returned a memory_id outside the supplied candidates")

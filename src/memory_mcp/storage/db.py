@@ -1,11 +1,11 @@
 import json
 from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
+from math import isfinite
 from pathlib import Path
 from typing import Any
 from uuid import UUID
 
-from pgvector import Vector
 from psycopg import Connection
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
@@ -94,8 +94,8 @@ class MemoryDatabase:
             LIMIT %s
         """
         params = (
-            Vector(embedding),
-            Vector(embedding),
+            self._vector_literal(embedding),
+            self._vector_literal(embedding),
             limit,
             query,
             query,
@@ -127,10 +127,10 @@ class MemoryDatabase:
             inserted = connection.execute(
                 """
                 INSERT INTO memories (content, embedding)
-                VALUES (%s, %s)
+                VALUES (%s, %s::vector)
                 RETURNING id, content, is_active, supersedes_id
                 """,
-                (decision.content, Vector(embedding)),
+                (decision.content, self._vector_literal(embedding)),
             ).fetchone()
             if inserted is None:
                 raise RuntimeError("Memory insert returned no row")
@@ -155,10 +155,10 @@ class MemoryDatabase:
             inserted = connection.execute(
                 """
                 INSERT INTO memories (content, embedding, supersedes_id)
-                VALUES (%s, %s, %s)
+                VALUES (%s, %s::vector, %s)
                 RETURNING id, content, is_active, supersedes_id
                 """,
-                (decision.content, Vector(embedding), target_id),
+                (decision.content, self._vector_literal(embedding), target_id),
             ).fetchone()
             if inserted is None:
                 raise RuntimeError("Updated memory insert returned no row")
@@ -213,3 +213,9 @@ class MemoryDatabase:
             """,
             (memory_id, action.value, Jsonb(dict(details), dumps=json.dumps)),
         )
+
+    @staticmethod
+    def _vector_literal(embedding: Sequence[float]) -> str:
+        if not embedding or not all(isfinite(value) for value in embedding):
+            raise ValueError("Embedding must contain finite numeric values")
+        return f"[{','.join(repr(float(value)) for value in embedding)}]"
