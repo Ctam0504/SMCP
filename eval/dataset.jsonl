@@ -1,0 +1,3 @@
+{"id":"job-change","turns":["I work at Acme as a designer.","I left Acme and now work at Northstar as a product designer."],"expected_active":["Works at Northstar as a product designer."]}
+{"id":"preference-update","turns":["I prefer concise answers.","Actually, I prefer detailed explanations for technical topics."],"expected_active":["Prefers detailed explanations for technical topics."]}
+{"id":"distinct-facts","turns":["I live in Toronto and I have a dog named Miso."],"expected_active":["Lives in Toronto.","Has a dog named Miso."]}
